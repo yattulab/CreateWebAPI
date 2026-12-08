@@ -347,7 +347,10 @@
             animateTrains();
 
             const contraptions = window.CreateContraptionOverlay;
-            const vehicles = window.CreateVehicleOverlay;
+            // Sable sub-levels come from the separate sable-sublevel-api overlay. Render
+            // its scene here, in the same depth pass as trains, and tell it not to draw itself.
+            const vehicles = window.SableSubLevelOverlay;
+            if (vehicles) vehicles.hostRendered = true;
             contraptions?.animate?.();
             vehicles?.animate?.();
 

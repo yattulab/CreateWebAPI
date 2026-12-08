@@ -75,9 +75,7 @@ function patchBlueMap57MarkerManager() {
             "create-rail-network",
             "create-trains",
             "create-contraptions",
-            "create-vehicles",
             "create-train-labels",
-            "create-vehicle-labels",
         ]);
         return true;
     };
@@ -89,9 +87,7 @@ function patchBlueMap57MarkerManager() {
             "create-rail-network",
             "create-trains",
             "create-contraptions",
-            "create-vehicles",
             "create-train-labels",
-            "create-vehicle-labels",
         ]);
     };
 
@@ -758,7 +754,10 @@ function renderOverlayLoop() {
     animateTrains();
 
     const contraptions = window.CreateContraptionOverlay;
-    const vehicles = window.CreateVehicleOverlay;
+    // Sable sub-levels come from the separate sable-sublevel-api overlay. Render
+    // its scene here, in the same depth pass as trains, and tell it not to draw itself.
+    const vehicles = window.SableSubLevelOverlay;
+    if (vehicles) vehicles.hostRendered = true;
     contraptions?.animate?.();
     vehicles?.animate?.();
 
@@ -769,8 +768,7 @@ function renderOverlayLoop() {
     const showVehicles = vehicles?.toggle?.visible ?? false;
     const contraptionsThroughTerrain =
         window.CREATE_CONTRAPTIONS_THROUGH_TERRAIN ?? false;
-    const vehiclesThroughTerrain =
-        window.CREATE_VEHICLES_THROUGH_TERRAIN ?? false;
+    const vehiclesThroughTerrain = vehicles?.throughTerrain?.() ?? false;
 
     // Render depth-tested elements first.
     if (showLines && !linesVisibleThroughTerrain) renderer.render(linesScene, camera);
