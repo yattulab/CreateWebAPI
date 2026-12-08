@@ -26,13 +26,11 @@ public class CreateTrainWebAPIMod {
     public CreateTrainWebAPIMod(IEventBus modEventBus, ModContainer modContainer) {
         NeoForge.EVENT_BUS.register(this);
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-        VehiclePrbmRenderer.install();
     }
 
     @SubscribeEvent
     public void onServerStarting(ServerStartingEvent event) {
         ContraptionInformation.load(event.getServer());
-        SableVehicleInformation.load(event.getServer());
 
         String host = Config.SERVER_HOST.get();
         int port = Config.SERVER_PORT.get();
@@ -47,7 +45,6 @@ public class CreateTrainWebAPIMod {
             contraptionSnapshotTicks = 0;
             TrackInformation.updateTrainSnapshot();
             ContraptionInformation.update(event.getServer());
-            SableVehicleInformation.update(event.getServer());
         }
 
         // Persist the last-known positions at a low cadence. Chunk unload itself
@@ -55,7 +52,6 @@ public class CreateTrainWebAPIMod {
         if (++contraptionSaveTicks >= 100) {
             contraptionSaveTicks = 0;
             ContraptionInformation.save();
-            SableVehicleInformation.save();
         }
     }
 
@@ -72,7 +68,6 @@ public class CreateTrainWebAPIMod {
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent event) {
         ContraptionInformation.save();
-        SableVehicleInformation.save();
         apiServer.stop();
     }
 }

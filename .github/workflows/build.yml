@@ -35,7 +35,6 @@ jobs:
             node --check "$script"
           done
           node scripts/test-bluemap-world-matching.mjs
-          node scripts/test-vehicle-prbm-optimizer.mjs
 
       - name: Build with Gradle
         run: ./gradlew build
@@ -59,10 +58,8 @@ jobs:
           cp bluemap/create-train-bootstrap.js dist/CreateWebAPI-server-update/bluemap-web/
           cp bluemap/train.js dist/CreateWebAPI-server-update/bluemap-web/
           cp bluemap/contraptions.js dist/CreateWebAPI-server-update/bluemap-web/
-          cp bluemap/vehicles.js dist/CreateWebAPI-server-update/bluemap-web/
           cp bluemap/train-settings.js dist/CreateWebAPI-server-update/bluemap-web/
           cp bluemap/train-labels.js dist/CreateWebAPI-server-update/bluemap-web/
-          cp bluemap/vehicle-labels.js dist/CreateWebAPI-server-update/bluemap-web/
           cp bluemap/create-train-config.example.js dist/CreateWebAPI-server-update/bluemap-web/
 
           cat > dist/CreateWebAPI-server-update/README-INSTALL.txt <<'EOF'
@@ -80,9 +77,11 @@ jobs:
           7. Restart the Minecraft server and hard-refresh the BlueMap page.
           8. Verify:
                http://<server>:8080/contraptions
-               http://<server>:8080/vehicles
-             and check for "Create カラクリ", "Create 乗り物", and
-             "Create 乗り物名" in BlueMap's Markers menu.
+             and check for "Create カラクリ" in BlueMap's Markers menu.
+          9. Sable vehicles (/vehicles, vehicles.js, vehicle-labels.js) moved to
+             the separate sablevehiclewebapi mod. If an old vehicles.js and
+             vehicle-labels.js are still in the web root, the new mod's bundle
+             replaces them; webapp.conf then also loads sable-vehicles-bootstrap.js.
           EOF
 
       - name: Upload server update bundle

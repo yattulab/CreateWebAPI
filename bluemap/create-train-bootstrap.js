@@ -88,23 +88,14 @@
                     }
                 }
 
-                const vehicleOverlay = window.CreateVehicleOverlay;
-                if (vehicleOverlay?.toggle) {
-                    const existingVehicles = root.markerSets?.get("create-vehicles");
-                    if (existingVehicles !== vehicleOverlay.toggle) {
-                        if (existingVehicles) root.remove(existingVehicles);
-                        root.add(vehicleOverlay.toggle);
-                        console.log("[CreateTrainBootstrap] restored Create 乗り物 MarkerSet");
-                    }
-                }
+                // Sable vehicles ("create-vehicles") are handled by the loader of the
+                // separate sablevehiclewebapi mod (sable-vehicles-bootstrap.js).
 
                 // Register runtime sets so subsequent marker refreshes preserve them.
                 root.__createTrainRuntimeMarkerSets?.add?.("create-rail-network");
                 root.__createTrainRuntimeMarkerSets?.add?.("create-trains");
                 root.__createTrainRuntimeMarkerSets?.add?.("create-contraptions");
-                root.__createTrainRuntimeMarkerSets?.add?.("create-vehicles");
                 root.__createTrainRuntimeMarkerSets?.add?.("create-train-labels");
-                root.__createTrainRuntimeMarkerSets?.add?.("create-vehicle-labels");
             } catch (error) {
                 console.debug("[CreateTrainBootstrap] core MarkerSet guard retry", error);
             }
@@ -127,10 +118,6 @@
             window.CREATE_TRAIN_LABEL_MAX_DISTANCE,
             4096
         );
-        const vehicleMaxDistance = positiveDistance(
-            window.CREATE_VEHICLE_LABEL_MAX_DISTANCE,
-            4096
-        );
 
         const originalUpdateFromData = HtmlMarker.prototype.updateFromData;
         HtmlMarker.prototype.updateFromData = function (markerData) {
@@ -138,11 +125,6 @@
                 markerData = {
                     ...markerData,
                     maxDistance: trainMaxDistance,
-                };
-            } else if (markerData?.classes?.includes?.("create-vehicle-name-marker")) {
-                markerData = {
-                    ...markerData,
-                    maxDistance: vehicleMaxDistance,
                 };
             }
 
@@ -157,7 +139,7 @@
         });
 
         console.log(
-            `[CreateTrainBootstrap] label max distances: trains=${trainMaxDistance}, vehicles=${vehicleMaxDistance}`
+            `[CreateTrainBootstrap] train label max distance: ${trainMaxDistance}`
         );
     }
 
@@ -169,16 +151,13 @@
             // Core renderer first, then optional UI/features that depend on its globals.
             await loadScript("train.js");
             await loadScript("contraptions.js");
-            await loadScript("vehicles.js");
             installCoreMarkerGuard();
             await loadScript("train-settings.js", { optional: true });
 
-            // Train/vehicle HtmlMarkers fade out with BlueMap's normal distance logic.
-            // Defaults are fully hidden at 4096 blocks and can be overridden in
-            // create-train-config.js.
+            // Train-name HtmlMarkers fade out with BlueMap's normal distance logic.
+            // Fully hidden at 4096 blocks by default; override in create-train-config.js.
             installLabelDistanceLimits();
             await loadScript("train-labels.js", { optional: true });
-            await loadScript("vehicle-labels.js", { optional: true });
 
             console.log("[CreateTrainBootstrap] all Create overlay scripts loaded");
         } catch (error) {

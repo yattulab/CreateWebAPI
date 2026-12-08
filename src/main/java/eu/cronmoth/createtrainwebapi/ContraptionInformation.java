@@ -122,8 +122,9 @@ public final class ContraptionInformation {
                 }
 
                 // Physics Assembler vehicles keep internal Create entities in Sable's
-                // remote plotyard. The vehicle itself is exported through /vehicles.
-                if (SableVehicleInformation.isInsideLoadedVehiclePlot(level, entity.position())) {
+                // remote plotyard. The vehicle itself is exported by the separate
+                // sablevehiclewebapi mod.
+                if (SablePlots.contains(level, entity.position())) {
                     knownContraptions.remove(entity.getUUID());
                     continue;
                 }
